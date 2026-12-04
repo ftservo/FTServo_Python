@@ -322,6 +322,10 @@ class protocol_packet_handler(object):
         if result == COMM_SUCCESS and rxpacket[PKT_ID] == scs_id:
             error = rxpacket[PKT_ERROR]
 
+            # The length field includes the error byte and checksum.
+            if rxpacket[PKT_LENGTH] != length + 2:
+                return data, COMM_RX_CORRUPT, error
+
             data.extend(rxpacket[PKT_PARAMETER0 : PKT_PARAMETER0+length])
 
         return data, result, error
@@ -342,6 +346,10 @@ class protocol_packet_handler(object):
         rxpacket, result, error = self.txRxPacket(txpacket)
         if result == COMM_SUCCESS:
             error = rxpacket[PKT_ERROR]
+
+            # The length field includes the error byte and checksum.
+            if rxpacket[PKT_LENGTH] != length + 2:
+                return data, COMM_RX_CORRUPT, error
 
             data.extend(rxpacket[PKT_PARAMETER0 : PKT_PARAMETER0+length])
 
